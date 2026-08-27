@@ -1,5 +1,5 @@
-const CACHE='halloween-run-static-v3';
-const CORE=['./','./index.html','./static.css','./static-app.js','./public/favicon.png'];
+const CACHE='halloween-run-static-v4';
+const CORE=['./','./index.html','./static.css','./static-app.js','./cursor-ghost.js','./public/favicon.png'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)));
   self.skipWaiting();
