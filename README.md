@@ -1,5 +1,7 @@
 # 🎃 Halloween Run Cerquilho 2026
 
+![Halloween Run Cerquilho 2026](./public/og.png)
+
 Experiência digital criada para a **Halloween Run Cerquilho 2026**, com identidade visual noturna, navegação responsiva e recursos interativos voltados à divulgação do evento.
 
 ## ✨ Destaques
@@ -19,24 +21,39 @@ Experiência digital criada para a **Halloween Run Cerquilho 2026**, com identid
 
 ## 🚀 Publicação no GitHub Pages
 
-Esta edição foi preparada para funcionar diretamente em um repositório de projeto.
+Esta edição foi preparada para funcionar diretamente em um repositório de projeto, inclusive em endereços no formato:
+
+`usuario.github.io/NOME-DO-REPOSITORIO/`
 
 Configuração recomendada:
 
 **Settings → Pages → Deploy from a branch → main → /(root)**
 
-O `index.html` fica na raiz e os arquivos locais usam caminhos compatíveis com o subdiretório do GitHub Pages.
+O `index.html` já está na raiz e todos os arquivos locais usam caminhos compatíveis com o subdiretório do GitHub Pages.
 
 ## 🧩 Tecnologias
 
 - React no navegador
+- TypeScript/TSX na versão de desenvolvimento original
 - HTML5 + CSS responsivo
 - APIs do navegador para câmera, áudio, compartilhamento e armazenamento local
 - GitHub Pages para hospedagem da edição estática
 
+## 📁 Código-fonte
+
+O repositório preserva as pastas do projeto original (`app`, `db`, `drizzle` etc.) para demonstrar a arquitetura e a evolução do sistema. A publicação estática usa principalmente:
+
+- `index.html`
+- `static-app.js`
+- `static.css`
+- `admin.html`
+- `public/`
+
 ## ⚠️ Sobre a edição GitHub Pages
 
-GitHub Pages é hospedagem estática e não executa rotas `/api`, banco Cloudflare D1 ou autenticação de servidor. Nesta edição de portfólio, métricas e o painel ADM são locais ao navegador.
+GitHub Pages é hospedagem estática e não executa rotas `/api`, banco Cloudflare D1 ou autenticação de servidor. Por isso, nesta edição de portfólio, métricas e o painel ADM são armazenados somente no navegador (`localStorage`). A tela de senha preserva a experiência visual, mas não deve ser tratada como segurança real.
+
+Para produção com dados compartilhados e autenticação real, o mesmo front-end pode ser conectado a um backend externo como Cloudflare Workers/D1 ou Supabase.
 
 ---
 

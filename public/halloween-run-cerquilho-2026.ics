@@ -1,0 +1,15 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Plexo//Halloween Run Cerquilho 2026//PT-BR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:halloween-run-cerquilho-20261024@plexoplace
+DTSTAMP:20260824T220000Z
+DTSTART;TZID=America/Sao_Paulo:20261024T190000
+SUMMARY:Halloween Run Cerquilho 2026
+LOCATION:Avenida Presidente Washington Luiz\, 1250 - Cerquilho/SP
+DESCRIPTION:Corrida noturna 5K e caminhada 3K. Arena a partir das 18h e largada às 19h.
+STATUS:CONFIRMED
+END:VEVENT
+END:VCALENDAR
