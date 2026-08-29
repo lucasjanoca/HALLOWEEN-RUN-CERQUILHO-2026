@@ -3,3 +3,6 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
   workerd: true
+
+overrides:
+  "@esbuild-kit/core-utils>esbuild": "0.25.12"
