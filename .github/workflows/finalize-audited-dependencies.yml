@@ -1,0 +1,89 @@
+name: Finalize audited dependency manifests
+on:
+  push:
+    branches: [security/rsc-upgrade-20261213]
+    paths: ['.github/workflows/finalize-audited-dependencies.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Recover exact verified manifests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 49099094864 --repo "$GITHUB_REPOSITORY" --name validated-dependency-manifests --dir "$RUNNER_TEMP/validated"
+          cd "$RUNNER_TEMP/validated"
+          printf '%s\n' '548a36add812cd79f336cfd32525af48debf40a7950a40d4dc40e445bd7c41ec  package.json' '8d5c62837a0d131eff5b111a5d541440c4cf0ea757906ed6456243f333ea61b3  pnpm-lock.yaml' | sha256sum -c -
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path('package.json')
+          pkg = json.loads(p.read_text())
+          lock = Path('pnpm-lock.yaml').read_text()
+          block = lock.split('\noverrides:\n',1)[1].split('\n\n',1)[0]
+          overrides = {}
+          for line in block.splitlines():
+              key, value = line.strip().split(': ',1)
+              overrides[key.strip("'")] = value.strip("'")
+          assert len(overrides) == 35
+          pkg['pnpm'] = {'overrides': overrides}
+          p.write_text(json.dumps(pkg,indent=2)+'\n')
+          PY
+          cp package.json pnpm-lock.yaml "$GITHUB_WORKSPACE/"
+      - name: Frozen install audit and build
+        run: |
+          npm install --global pnpm@10.14.0 --ignore-scripts
+          pnpm install --frozen-lockfile
+          pnpm audit --audit-level high
+          pnpm build
+  save:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+      - name: Recover exact verified manifests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 49099094864 --repo "$GITHUB_REPOSITORY" --name validated-dependency-manifests --dir "$RUNNER_TEMP/validated"
+          cd "$RUNNER_TEMP/validated"
+          printf '%s\n' '548a36add812cd79f336cfd32525af48debf40a7950a40d4dc40e445bd7c41ec  package.json' '8d5c62837a0d131eff5b111a5d541440c4cf0ea757906ed6456243f333ea61b3  pnpm-lock.yaml' | sha256sum -c -
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path('package.json')
+          pkg = json.loads(p.read_text())
+          lock = Path('pnpm-lock.yaml').read_text()
+          block = lock.split('\noverrides:\n',1)[1].split('\n\n',1)[0]
+          overrides = {}
+          for line in block.splitlines():
+              key, value = line.strip().split(': ',1)
+              overrides[key.strip("'")] = value.strip("'")
+          assert len(overrides) == 35
+          pkg['pnpm'] = {'overrides': overrides}
+          p.write_text(json.dumps(pkg,indent=2)+'\n')
+          PY
+          cp package.json pnpm-lock.yaml "$GITHUB_WORKSPACE/"
+      - name: Commit only validated manifests to isolated branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- package.json pnpm-lock.yaml
+          git commit -m 'security: persist audited dependency lock and overrides'
+          git push origin HEAD:refs/heads/security/rsc-upgrade-20261213
