@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     const now = new Date();
     const id = crypto.randomUUID();
     const db = getDb();
-    const [record] = await db.insert(registrations).values({
+    await db.insert(registrations).values({
       id,
       name,
       email,
@@ -45,22 +45,10 @@ export async function POST(request: Request) {
       utmCampaign: text(body.utmCampaign, 120) || null,
       createdAt: now,
       updatedAt: now,
-    }).onConflictDoUpdate({
-      target: registrations.email,
-      set: {
-        name,
-        whatsapp,
-        city,
-        modality,
-        team: text(body.team, 120) || null,
-        shirtSize: ['PP', 'P', 'M', 'G', 'GG', 'XGG'].includes(body.shirtSize) ? body.shirtSize : null,
-        costumeContest: body.costumeContest === true,
-        acceptedTerms,
-        updatedAt: now,
-      },
-    }).returning({ id: registrations.id });
+    }).onConflictDoNothing({ target: registrations.email });
 
-    return NextResponse.json({ ok: true, id: record?.id ?? id });
+    // Do not reveal whether this email already has a registration.
+    return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ ok: false, message: 'Não foi possível salvar agora.' }, { status: 500 });
   }
