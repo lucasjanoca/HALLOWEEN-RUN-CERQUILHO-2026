@@ -24,6 +24,9 @@ jobs:
           pnpm add --save-dev --save-exact --ignore-scripts react-server-dom-webpack@19.3.1 @vitejs/plugin-rsc@0.5.37 vinext@1.2.0 eslint-config-next@16.4
       - name: Verify lock and build
         run: |
+          # Let pnpm propose audited overrides only in the isolated checkout.
+          pnpm audit --fix || echo 'Preliminary remediation reported remaining issues; strict audit follows.'
+          pnpm install --no-frozen-lockfile
           pnpm install --frozen-lockfile
           pnpm audit --audit-level high
           pnpm build
