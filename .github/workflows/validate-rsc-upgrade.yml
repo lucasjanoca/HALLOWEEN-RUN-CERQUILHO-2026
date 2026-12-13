@@ -1,0 +1,37 @@
+name: Validate patched server dependencies
+on:
+  push:
+    branches:
+      - security/rsc-upgrade-20261213
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Resolve compatible patched dependency set
+        run: |
+          npm install --global pnpm@10.14.0 --ignore-scripts
+          pnpm add --save-exact --ignore-scripts react@19.3.1 react-dom@19.3.1 next@16.4
+          pnpm add --save-dev --save-exact --ignore-scripts react-server-dom-webpack@19.3.1 @vitejs/plugin-rsc@0.5.37 vinext@1.2.0 eslint-config-next@16.4
+      - name: Verify lock and build
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm audit --audit-level high
+          pnpm build
+      - name: Save validated manifests for review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: validated-dependency-manifests
+          path: |
+            package.json
+            pnpm-lock.yaml
+          retention-days: 2
