@@ -202,7 +202,6 @@ function drawCinematicPhotoFrame(context, width, height, frame) {
     context.shadowColor = 'transparent';
 }
 const STATIC_STORAGE_KEY = 'halloween-run-static-metrics-v1';
-const STATIC_ACCESS_KEY = 'halloween-run-static-access-until';
 const STATIC_CONTENT_KEY = 'halloween-run-static-content-v1';
 function readStaticMetrics() {
     try {
@@ -258,11 +257,6 @@ export default function Home() {
     const [photoFrame, setPhotoFrame] = useState('largada');
     const [footerVisible, setFooterVisible] = useState(false);
     const [portalOpen, setPortalOpen] = useState(true);
-    const [siteUnlocked, setSiteUnlocked] = useState(false);
-    const [accessChecking, setAccessChecking] = useState(true);
-    const [accessPassword, setAccessPassword] = useState('');
-    const [accessBusy, setAccessBusy] = useState(false);
-    const [accessError, setAccessError] = useState('');
     const soundtrack = useRef(null);
     const cameraStream = useRef(null);
     const cameraVideo = useRef(null);
@@ -276,16 +270,6 @@ export default function Home() {
         tick();
         const timer = window.setInterval(tick, 1000);
         return () => window.clearInterval(timer);
-    }, []);
-    useEffect(() => {
-        try {
-            const until = Number(localStorage.getItem(STATIC_ACCESS_KEY) ?? 0);
-            setSiteUnlocked(until > Date.now());
-        }
-        catch {
-            setSiteUnlocked(false);
-        }
-        setAccessChecking(false);
     }, []);
     useEffect(() => {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -541,74 +525,10 @@ export default function Home() {
         staticTrack('ticket', 'ticketsports');
         setPulse(readStaticMetrics());
     }
-    async function unlockSite(event) {
-        event.preventDefault();
-        if (!accessPassword.trim() || accessBusy)
-            return;
-        setAccessBusy(true);
-        setAccessError('');
-        try {
-            localStorage.setItem(STATIC_ACCESS_KEY, String(Date.now() + 12 * 60 * 60 * 1000));
-            setSiteUnlocked(true);
-            setAccessPassword('');
-            staticTrack('access', 'password-unlocked');
-        }
-        catch {
-            setAccessError('Não foi possível salvar o acesso neste navegador.');
-        }
-        finally {
-            setAccessBusy(false);
-        }
-    }
     const planDistance = plannerMode === '5k' ? 5 : 3;
     const planSeconds = Math.round(pace * 60 * planDistance);
     const planTime = `${Math.floor(planSeconds / 3600).toString().padStart(2, '0')}:${Math.floor((planSeconds % 3600) / 60).toString().padStart(2, '0')}:${(planSeconds % 60).toString().padStart(2, '0')}`;
     const planLevel = pace <= 4.8 ? 'VELOCIDADE' : pace <= 6.4 ? 'PERFORMANCE' : pace <= 8 ? 'CONFORTO' : 'EXPERIÊNCIA';
-    if (accessChecking)
-        return (React.createElement("main", { className: "password-gate password-gate-checking" },
-            React.createElement("div", { className: "access-portal-background password-gate-background", "aria-hidden": "true" },
-                React.createElement("i", null),
-                React.createElement("i", null),
-                React.createElement("i", null)),
-            React.createElement("div", null,
-                React.createElement(PlexoStar, null),
-                React.createElement("span", null, "VERIFICANDO ACESSO SEGURO\u2026"))));
-    if (!siteUnlocked)
-        return (React.createElement("main", { className: "password-gate" },
-            React.createElement("div", { className: "access-portal-background password-gate-background", "aria-hidden": "true" },
-                React.createElement("i", null),
-                React.createElement("i", null),
-                React.createElement("i", null)),
-            React.createElement("header", { className: "access-portal-header password-gate-header" },
-                React.createElement("div", { className: "brand" },
-                    React.createElement(PlexoStar, null),
-                    React.createElement("span", null,
-                        "PLEXO.VIVA ",
-                        React.createElement("i", null, '// SECURITY GATE'))),
-                React.createElement("span", null, "ACESSO RESTRITO \u2022 2026")),
-            React.createElement("section", { className: "password-gate-content" },
-                React.createElement("div", { className: "password-gate-card" },
-                    React.createElement("p", { className: "access-portal-status" },
-                        React.createElement("i", null),
-                        " PORTAL PROTEGIDO"),
-                    React.createElement("span", { className: "password-gate-index" }, "GATE_01"),
-                    React.createElement("h1", null,
-                        React.createElement("span", null, "ENTRADA"),
-                        React.createElement("b", null, "RESTRITA")),
-                    React.createElement("p", null, "Digite a senha do projeto piloto para acessar o portal da Halloween Run Cerquilho 2026."),
-                    React.createElement("form", { onSubmit: unlockSite },
-                        React.createElement("label", { htmlFor: "site-password" }, "SENHA DE ACESSO"),
-                        React.createElement("div", { className: "password-gate-field" },
-                            React.createElement("input", { id: "site-password", type: "password", value: accessPassword, onChange: (event) => setAccessPassword(event.target.value), autoComplete: "current-password", maxLength: 64, placeholder: "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022", "aria-describedby": "password-status" }),
-                            React.createElement("span", { "aria-hidden": "true" }, "\u2022\u2022")),
-                        React.createElement("button", { type: "submit", disabled: accessBusy || !accessPassword.trim() },
-                            accessBusy ? 'VALIDANDO…' : 'LIBERAR ACESSO',
-                            " ",
-                            React.createElement("span", { "aria-hidden": "true" }, "\u2192")),
-                        React.createElement("p", { className: accessError ? 'has-error' : '', id: "password-status", role: "alert" }, accessError || 'A senha será lembrada com segurança neste aparelho por 12 horas.')))),
-            React.createElement("div", { className: "access-portal-footer password-gate-footer" },
-                React.createElement("span", null, "PLEXO.VIVA / PROTOCOLO DE ACESSO"),
-                React.createElement("span", null, "HALLOWEEN RUN \u2022 CERQUILHO"))));
     if (portalOpen)
         return (React.createElement("main", { className: "access-portal" },
             React.createElement("div", { className: "access-portal-background", "aria-hidden": "true" },

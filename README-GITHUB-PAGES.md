@@ -15,7 +15,7 @@ O arquivo `index.html` já está na raiz e os caminhos foram convertidos para fu
 ## O que foi preservado
 
 - visual principal, animações e responsividade;
-- portal de entrada e tela de senha;
+- portal de entrada público, sem coleta de senha;
 - carrosséis e galeria;
 - contagem regressiva e relógio;
 - câmera temática/photo booth;
@@ -27,7 +27,7 @@ O arquivo `index.html` já está na raiz e os caminhos foram convertidos para fu
 
 ## Limitação do GitHub Pages
 
-GitHub Pages não executa APIs, banco D1 ou código de servidor. Nesta edição, analytics e o painel ADM usam `localStorage`, portanto os dados ficam somente no navegador/dispositivo que gerou as interações. A tela de senha também é apenas uma barreira visual local, não autenticação segura de servidor.
+GitHub Pages não executa APIs, banco D1 ou código de servidor. Nesta edição, analytics e o painel ADM usam `localStorage`, portanto os dados ficam somente no navegador/dispositivo que gerou as interações. A falsa tela de senha local foi removida; o portal é uma demonstração pública, sem autenticação de servidor.
 
 Para manter dados compartilhados, login seguro e analytics reais sem mudar o visual do cliente, conecte esta versão a um backend externo (Cloudflare Worker, Supabase etc.).
 

@@ -6,7 +6,7 @@ Experiência digital criada para a **Halloween Run Cerquilho 2026**, com identid
 
 ## ✨ Destaques
 
-- Portal de entrada temático
+- Portal de entrada temático, sem coleta de senha
 - Contagem regressiva para a largada
 - Relógio em tempo real de Cerquilho/SP
 - Corrida 5K e caminhada 3K
@@ -51,7 +51,7 @@ O repositório preserva as pastas do projeto original (`app`, `db`, `drizzle` et
 
 ## ⚠️ Sobre a edição GitHub Pages
 
-GitHub Pages é hospedagem estática e não executa rotas `/api`, banco Cloudflare D1 ou autenticação de servidor. Por isso, nesta edição de portfólio, métricas e o painel ADM são armazenados somente no navegador (`localStorage`). A tela de senha preserva a experiência visual, mas não deve ser tratada como segurança real.
+GitHub Pages é hospedagem estática e não executa rotas `/api`, banco Cloudflare D1 ou autenticação de servidor. Por isso, nesta edição de portfólio, métricas e o painel ADM são armazenados somente no navegador (`localStorage`). A tela de senha local foi removida da demonstração pública para não simular autenticação real.
 
 Para produção com dados compartilhados e autenticação real, o mesmo front-end pode ser conectado a um backend externo como Cloudflare Workers/D1 ou Supabase.
 
